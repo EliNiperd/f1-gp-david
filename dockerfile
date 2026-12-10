@@ -2,8 +2,8 @@
 FROM node:20-alpine AS builder
 WORKDIR /app
 
-# Instalar pnpm globalmente
-RUN npm install -g pnpm
+# Instalar pnpm v9 (compatible con lockfileVersion 9.0)
+RUN npm install -g pnpm@9
 
 # Copiar package.json y pnpm-lock.yaml (si existe)
 COPY package.json pnpm-lock.yaml* ./
