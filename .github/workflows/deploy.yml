@@ -35,25 +35,22 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
             set -e
+            mkdir -p /var/www/demo-race/f1-gp-david
             cd /var/www/demo-race/f1-gp-david
-            
+
             echo "Logging into GHCR on VPS..."
             echo "${{ secrets.GHCR_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
 
-            echo "Updating code..."
-            git fetch origin main
-            git reset --hard origin/main
-
             OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
             IMAGE_NAME=ghcr.io/$OWNER/demo-race:latest
-            
+
             echo "Pulling latest image: $IMAGE_NAME"
             docker pull $IMAGE_NAME
 
             echo "Restarting container..."
             docker stop demo-race || true
             docker rm demo-race || true
-            docker run -d --name demo-race -p 8083:3000 $IMAGE_NAME
+            docker run -d --name demo-race --restart unless-stopped -p 127.0.0.1:8083:3000 $IMAGE_NAME
 
             echo "Cleaning up..."
             docker image prune -f
